@@ -1,0 +1,41 @@
+name: Build HyperPods bridge
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone HyperPods custom
+        run: git clone --depth 1 --branch custom https://github.com/AbelDuan/HyperPods.git hp
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+      - name: Prepare keystore
+        env:
+          KEY_B64: ${{ secrets.HYPERPODS_KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$KEY_B64" | base64 --decode > "$RUNNER_TEMP/hp.jks"
+          chmod 600 "$RUNNER_TEMP/hp.jks"
+          echo "KS=$RUNNER_TEMP/hp.jks" >> "$GITHUB_ENV"
+      - name: Build release
+        working-directory: hp
+        env:
+          ORG_GRADLE_PROJECT_KEYSTORE_FILE: ${{ env.KS }}
+          ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD: ${{ secrets.HYPERPODS_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_KEY_ALIAS: ${{ secrets.HYPERPODS_ALIAS }}
+          ORG_GRADLE_PROJECT_KEY_PASSWORD: ${{ secrets.HYPERPODS_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease -PKEYSTORE_FILE="$KS" --no-daemon
+      - name: Show outputs
+        run: find hp/app/build/outputs/apk -name "*.apk" -exec ls -lh {} \;
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyperpods-bridge-apk
+          path: hp/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
