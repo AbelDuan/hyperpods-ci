@@ -14,19 +14,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # runner 镜像自带 NDK，直接定位最新的一个，不再联网装
-      - name: Locate NDK
-        run: |
-          echo "--- available NDK ---"
-          ls -d "$ANDROID_HOME/ndk/"* 2>/dev/null || true
-          NDK=$(ls -d "$ANDROID_HOME/ndk/"* 2>/dev/null | sort -V | tail -1)
-          if [ -z "$NDK" ]; then
-            echo "::error::runner 上没有预装 NDK"
-            exit 1
-          fi
-          echo "using NDK: $NDK"
-          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK=$NDK" >> "$GITHUB_ENV"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
       - name: Prepare keystore
