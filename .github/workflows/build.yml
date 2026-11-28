@@ -14,6 +14,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Setup Android SDK and NDK
+        uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: |
+          sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
       - name: Prepare keystore
