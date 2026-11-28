@@ -39,3 +39,12 @@ jobs:
           name: hyperpods-bridge-apk
           path: hp/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      # artifact 的下载链接有效期太短，8MB 在慢网上下不完。
+      # 同时发布到 Release，走 gh-proxy 拉取就稳定了。
+      - name: Publish to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: build-${{ github.run_number }}
+          files: hp/app/build/outputs/apk/release/*.apk
+          prerelease: true
