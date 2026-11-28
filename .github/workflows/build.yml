@@ -6,6 +6,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # 发布 Release 需要
+      actions: read
     steps:
       - name: Clone HyperPods custom
         run: git clone --depth 1 --branch custom https://github.com/AbelDuan/HyperPods.git hp
