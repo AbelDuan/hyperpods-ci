@@ -74,4 +74,3 @@ target_link_options(aaceld PRIVATE
 
 # 上游的 aaceld_harness 是它自己的离线测试工具（tools/harness/），
 # 这个 KSU 模块不需要，源码也没带进来，所以不建这个 target。
-target_link_options(aaceld_harness PRIVATE -Wl,-z,max-page-size=16384)
