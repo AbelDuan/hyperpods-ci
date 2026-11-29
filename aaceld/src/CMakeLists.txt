@@ -38,6 +38,12 @@ target_link_libraries(shadowhook_static PUBLIC log)
 
 # FDK-AAC 编进来：这块 ROM 把它拆成了独立的 libFraunhoferAAC.so，
 # 而且只在普通 AAC 走软件编码时才 dlopen，AAC-ELD 一上来就用拿不到。
+# 只带进来了 cpp/ 和 CMakeLists.txt，没带仓库根的 .pc.in / .cmake.in 模板，
+# 关掉安装相关的模块，避免 configure_file 找不到那些模板。
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(FDK_AAC_INSTALL_CMAKE_CONFIG_MODULE OFF CACHE BOOL "" FORCE)
+set(FDK_AAC_INSTALL_PKGCONFIG_MODULE OFF CACHE BOOL "" FORCE)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fdk-aac
                  ${CMAKE_CURRENT_BINARY_DIR}/fdk-aac EXCLUDE_FROM_ALL)
 
