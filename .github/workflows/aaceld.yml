@@ -1,0 +1,43 @@
+name: Build AAC-ELD KSU module
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths: ["aaceld/**", ".github/workflows/aaceld.yml"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: NDK
+        run: echo "ANDROID_NDK=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
+      - name: Build zip
+        run: |
+          cd aaceld
+          chmod +x build.sh
+          ./build.sh native
+          ls -l build/
+      - name: Pack module
+        run: |
+          cd aaceld
+          VER=$(grep '^version=' module/module.prop | cut -d= -f2)
+          STAGE=$(mktemp -d)
+          mkdir -p "$STAGE/zygisk"
+          cp module/module.prop "$STAGE/"
+          cp build/libaaceld.so "$STAGE/zygisk/arm64-v8a.so"
+          cd "$STAGE" && zip -r "$GITHUB_WORKSPACE/aaceld-$VER.zip" . -x '.*'
+          ls -l "$GITHUB_WORKSPACE"/aaceld-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aaceld-ksu
+          path: aaceld-*.zip
+      - name: Publish to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: aaceld-${{ github.run_number }}
+          name: aaceld-${{ github.run_number }}
+          files: aaceld-*.zip
+          prerelease: true
