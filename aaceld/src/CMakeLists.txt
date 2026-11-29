@@ -72,15 +72,6 @@ target_link_options(aaceld PRIVATE
     -Wl,-z,max-page-size=16384
 )
 
-# Not part of the module: runs its start-up against a copy of a stack library
-# in a scratch process. See tools/harness/ and docs/PORTING.md.
-add_executable(aaceld_harness
-    ../tools/harness/harness.cpp
-    target.cpp
-    hooks.cpp
-    eld_encoder.cpp
-)
-target_include_directories(aaceld_harness PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(aaceld_harness PRIVATE shadowhook_static log dl)
-target_compile_options(aaceld_harness PRIVATE -Wall -Wextra -fno-exceptions -fno-rtti)
+# 上游的 aaceld_harness 是它自己的离线测试工具（tools/harness/），
+# 这个 KSU 模块不需要，源码也没带进来，所以不建这个 target。
 target_link_options(aaceld_harness PRIVATE -Wl,-z,max-page-size=16384)
